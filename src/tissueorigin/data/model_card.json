@@ -1,0 +1,40 @@
+{
+  "model": "Within-sample rank percentiles, then standardise + multinomial logistic regression (scikit-learn, C=0.1)",
+  "normalisation": "rank_pct",
+  "version": "0.1.0",
+  "built": "2026-12-04",
+  "scikit_learn_version": "1.9.1",
+  "training_data": "TCGA PanCanAtlas RNA-seq (UCSC Xena), primary tumours, one per patient",
+  "input_scale": "any per-sample monotone scale (counts, TPM, log2); trained on TCGA PanCanAtlas log2(normalised RSEM + 1); HGNC gene symbols as in TCGA",
+  "same_call_on_rescaled_test_data": {
+    "unlogged values": 1.0,
+    "values x 1000, then log2(x + 1)": 1.0,
+    "natural log(x + 1)": 1.0
+  },
+  "analysis_model_same_call_on_rescaled_test_data": {
+    "unlogged values": 0.6772,
+    "values x 1000, then log2(x + 1)": 0.5513,
+    "natural log(x + 1)": 0.964
+  },
+  "n_genes": 2000,
+  "n_classes": 33,
+  "n_train": 7879,
+  "n_test": 1970,
+  "sex_linked_genes_removed": [
+    "NLGN4Y",
+    "PRKY",
+    "TSIX",
+    "XIST"
+  ],
+  "test_accuracy": 0.9635,
+  "test_macro_f1": 0.9458,
+  "low_confidence_threshold": 0.7,
+  "threshold_rule": "lowest value on a 0.05 grid where 5-fold out-of-fold training predictions at or above it are at least 97% correct",
+  "test_share_above_threshold": 0.9665,
+  "test_accuracy_above_threshold": 0.9795,
+  "test_accuracy_below_threshold": 0.5,
+  "metastases_n": 371,
+  "metastases_accuracy": 0.9245,
+  "metastases_accuracy_above_threshold": 0.9542,
+  "metastases_accuracy_below_threshold": 0.4545
+}

@@ -1,8 +1,55 @@
 # Predicting a tumour's tissue of origin from gene expression (TCGA, 33 cancer types)
 
+[![CI](https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin/actions/workflows/ci.yml/badge.svg)](https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-Hugging%20Face%20Spaces-blue)](https://huggingface.co/spaces/mimo1225/tissue-of-origin)
+
 **Question:** Can a machine-learning model tell which tissue a tumour came from using only its RNA-seq profile? Which genes does it rely on, and how small can the gene panel get before accuracy drops?
 
 About 2–5% of cancers are diagnosed as metastases whose primary site cannot be found (cancer of unknown primary, CUP). Pathologists narrow down the origin with immunohistochemistry markers such as TTF-1, CDX2, GATA3 or SOX10, and expression-based classifiers have been developed as an extra tool. In this project I train an interpretable tissue-of-origin classifier on 9,849 primary tumours from The Cancer Genome Atlas (TCGA). I then use SHAP to check whether the genes it uses are real tissue biology or shortcuts.
+
+The repo has two parts:
+
+- **The analysis** (`analysis/`): the scripts behind the findings below.
+- **A tool** (`src/tissueorigin/`): the final model as an installable Python package with a command-line tool, tests and CI, plus a **[live web demo](https://huggingface.co/spaces/mimo1225/tissue-of-origin)**.
+
+> **Research demo, not a diagnostic.** The model has been trained and tested only on TCGA tumours. It has not been validated on other cohorts, sequencing protocols or clinical samples, and must not be used to make decisions about patients.
+
+## Live demo
+
+**[Open the demo on Hugging Face Spaces](https://huggingface.co/spaces/mimo1225/tissue-of-origin)**
+
+Pick an example tumour or upload your own expression file (CSV or TSV, gene symbols in the first column, one column per sample). For each sample the app shows:
+
+- the predicted cancer type and its confidence, plus the next four most likely types
+- the genes that pushed the score towards that type, with each gene's exact contribution (for a linear model these are the exact SHAP values of the score, so no approximation is needed)
+- a **low-confidence warning** when the top probability is below 0.70. I chose this cut-off on training data only. On the held-out test set, 96.6% of tumours scored above it and those calls were 98.0% correct, while calls below it were right only 50% of the time.
+
+The examples are tumours the model never saw in training: one held-out primary tumour per cancer type, plus four melanoma metastases (one easy call and three where the model is unsure and says so).
+
+### How the tool's model differs from the analysis
+
+The tool uses the step-4 model (2,000 genes, sex-linked genes removed), trained on the same training set, with one change. **Each sample is first converted to within-sample gene ranks.** The analysis model expects TCGA's exact log2 scale. Given the same test tumours as unlogged values instead, it changed its call for 32% of them. With ranking, counts, TPM and log values give exactly the same answer, and accuracy is unchanged (96.3% on the test set, 92.5% on metastases). This does not make the model robust to everything: pipelines that change the *order* of genes within a sample (different gene-length handling, annotation, single-cell or FFPE protocols) are untested. Details and every other design choice are in [`docs/decisions.md`](docs/decisions.md).
+
+### Use it from Python or the command line
+
+```bash
+git clone https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin.git
+cd tcga-tissue-of-origin
+uv sync                                           # needs https://docs.astral.sh/uv/
+uv run tissueorigin predict my_samples.csv        # one block of results per sample
+uv run --extra app python -m tissueorigin.app     # the web app, locally
+uv run pytest                                     # tests
+```
+
+```python
+from tissueorigin import load_model, read_expression
+
+model = load_model()
+expr = read_expression("my_samples.csv", model.genes)   # genes x samples
+for pred in model.predict(expr):
+    print(pred.sample, pred.predicted_name, round(pred.confidence, 2), pred.warnings)
+    print(pred.contributions.head(10))                  # top genes behind the call
+```
 
 ## Key findings
 
@@ -40,9 +87,11 @@ All data are public, from the UCSC Xena TCGA Pan-Cancer Atlas hub:
 - **Expression:** batch-corrected PanCan RNA-seq (EB++AdjustPANCAN), log2(normalised count + 1), 20,531 genes
 - **Cancer-type labels:** TCGA Clinical Data Resource (Liu et al., 2018)
 
-I kept primary tumours only (TCGA sample code 01, or 03 for AML) and one tumour per patient, which gives 9,849 tumours across 33 cancer types (36 to 1,095 per type). I removed genes with any missing values (never imputed) or a mean log2 expression below 1, which leaves 16,177 genes. A stratified 80/20 split gives 7,879 training and 1,970 test tumours. The test set is only used for final scoring. Raw data are not stored in this repo; `src/00_download_data.sh` downloads them.
+I kept primary tumours only (TCGA sample code 01, or 03 for AML) and one tumour per patient, which gives 9,849 tumours across 33 cancer types (36 to 1,095 per type). I removed genes with any missing values (never imputed) or a mean log2 expression below 1, which leaves 16,177 genes. A stratified 80/20 split gives 7,879 training and 1,970 test tumours. The test set is only used for final scoring. Raw data are not stored in this repo; `analysis/00_download_data.sh` downloads them.
 
 ## Methods
+
+The scripts are in `analysis/`.
 
 | Step | Script | What it does |
 |---|---|---|
@@ -55,6 +104,8 @@ I kept primary tumours only (TCGA sample code 01, or 03 for AML) and one tumour 
 
 Gene selection, scaling and ranking only ever use the training set, so no information from the test set leaks into the model.
 
+**The tool** (`scripts/build_model.py`) rebuilds the step-4 model with within-sample ranking, picks the low-confidence cut-off from 5-fold out-of-fold predictions on the training set, checks the model on the test set and the metastases, and writes the model and example files into `src/tissueorigin/data/`. The model is saved as plain arrays (`model.npz`) with a JSON model card, not as a pickle, so the app runs with NumPy and pandas only.
+
 ## Limitations
 
 - **The metastasis test is almost all melanoma.** TCGA has very few metastatic samples from other cancers, and melanoma is a distinctive lineage (*SOX10*, *PMEL*). Metastases from carcinomas, especially to organs like the liver or lung where host tissue dominates, would be a harder test.
@@ -63,6 +114,8 @@ Gene selection, scaling and ranking only ever use the training set, so no inform
 - **Small classes give noisy scores.** CHOL has only 7 test tumours, so its per-class score is uncertain.
 - **The SHAP analysis was run before sex-linked genes were removed**, so those genes still appear in the SHAP outputs. The panel results in step 4 do not include them.
 - **The panel curve uses the test set for each panel size.** It describes the trade-off and was not used to tune a final model. A fully nested design would give a slightly more conservative estimate.
+- **The tool can only answer with one of the 33 TCGA types.** A tumour of any other kind, or normal tissue, will still be assigned to one of them. The low-confidence warning helps but does not catch every such case.
+- **Within-sample ranking handles different units, not different pipelines.** It makes counts, TPM and log values equivalent, but data where the order of genes differs (other gene annotations, gene-length normalisation, single-cell, FFPE, microarray) have not been tested.
 - Bulk RNA-seq mixes tumour, immune and stromal cells, so some marker genes may come from the surrounding tissue rather than the cancer cells.
 
 ## Next steps
@@ -72,7 +125,9 @@ Gene selection, scaling and ranking only ever use the training set, so no inform
 - Compare the minimal panel with published CUP classifier gene sets
 - Rerun SHAP without the sex-linked genes
 
-## Setup and how to run
+## Reproducing the analysis
+
+The tool above needs only `uv`. To rerun the analysis scripts themselves:
 
 ### Requirements
 
@@ -97,7 +152,7 @@ This creates an environment called `origin` with Python 3.11 and pandas, numpy, 
 ### 2. Download the data
 
 ```bash
-bash src/00_download_data.sh
+bash analysis/00_download_data.sh
 ```
 
 This downloads the expression matrix (`expression.xena.gz`, ~316 MB) and the clinical table (`survival.tsv`) from the UCSC Xena hub into `data/raw/`. The `data/` folder is in `.gitignore`, so it is never committed.
@@ -107,17 +162,17 @@ This downloads the expression matrix (`expression.xena.gz`, ~316 MB) and the cli
 **Run every script from the repository root.** The scripts use relative paths (`data/raw`, `data/processed`, `results`) and will fail with `FileNotFoundError` if started from somewhere else.
 
 ```bash
-python src/01_prepare_data.py
-python src/02_baseline_model.py
-python src/03_lightgbm_shap.py
-python src/04_sex_genes_and_minimal_panel.py
-python src/05_metastasis_test.py
+python analysis/01_prepare_data.py
+python analysis/02_baseline_model.py
+python analysis/03_lightgbm_shap.py
+python analysis/04_sex_genes_and_minimal_panel.py
+python analysis/05_metastasis_test.py
 ```
 
 Or all at once:
 
 ```bash
-for s in src/0[1-5]_*.py; do python "$s" || break; done
+for s in analysis/0[1-5]_*.py; do python "$s" || break; done
 ```
 
 Each script takes a few minutes on a laptop (tested on an Apple Silicon MacBook Pro). Steps 2 and 3 use every CPU core. Random seeds are fixed, so reruns give the same numbers.
@@ -137,8 +192,22 @@ Once step 1 has run, steps 2, 3 and 4 can be rerun on their own in any order. St
 ### Troubleshooting
 
 - **`FileNotFoundError`**: either you are not in the repository root, or an earlier step has not been run yet (see the table above). Steps 4 and 5 expect `results/` to exist already. Steps 2 and 3 create it, and you can also run `mkdir -p results`.
-- **Download interrupted or corrupted**: delete `data/raw/` and run `bash src/00_download_data.sh` again.
+- **Download interrupted or corrupted**: delete `data/raw/` and run `bash analysis/00_download_data.sh` again.
+- **Rebuilding the tool's model** after the download: `uv run --extra train python scripts/build_model.py` (about a minute).
 - **LightGBM import errors on macOS**: install LightGBM from conda-forge (as `environment.yml` does), not with pip, so that the OpenMP library it needs is included.
+
+## Repository layout
+
+```
+analysis/        the analysis scripts (steps 0-5)
+results/         analysis figures and tables
+src/tissueorigin/  the package: model.py (prediction + explanations), io.py (reading files),
+                 app.py (Gradio web app), cli.py, data/ (model, model card, example profiles)
+scripts/         build_model.py (rebuilds the shipped model), deploy_space.py
+space/           Hugging Face Space settings; CI deploys it automatically from main
+tests/           pytest suite (synthetic data + the shipped model; no download needed)
+docs/decisions.md  design decisions for the tool, with reasons
+```
 
 ## Outputs
 

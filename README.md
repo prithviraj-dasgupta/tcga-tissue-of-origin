@@ -45,10 +45,10 @@ uv run pytest                                     # tests
 from tissueorigin import load_model, read_expression
 
 model = load_model()
-expr = read_expression("my_samples.csv", model.genes)   # genes x samples
+expr = read_expression("my_samples.csv", model.genes)  # genes x samples
 for pred in model.predict(expr):
     print(pred.sample, pred.predicted_name, round(pred.confidence, 2), pred.warnings)
-    print(pred.contributions.head(10))                  # top genes behind the call
+    print(pred.contributions.head(10))  # top genes behind the call
 ```
 
 ## Key findings

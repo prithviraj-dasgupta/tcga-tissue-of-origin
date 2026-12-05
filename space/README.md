@@ -21,4 +21,4 @@ confidence score, the top alternatives and the genes behind each call.
 
 Code, tests and the full analysis:
 [github.com/prithviraj-dasgupta/tcga-tissue-of-origin](https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin).
-This Space is deployed automatically from that repository; edit the code there, not here.
+This Space is built from that repository; edit the code there, not here.

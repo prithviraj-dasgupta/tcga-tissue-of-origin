@@ -91,7 +91,10 @@ package and a live web demo, with the reason for each. The original analysis (sc
   model and examples (shape, every primary example correct, textbook markers such as TG, SOX10
   and NKX3-1 among the top genes, wrong metastasis calls flagged as low confidence). CI needs no
   TCGA download.
-- After tests pass on `main`, CI copies `space/` and the package to the Hugging Face Space with
-  `scripts/deploy_space.py`, using the `HF_TOKEN` repository secret. The Space is never edited
-  by hand, so GitHub stays the single source of truth.
+- After tests pass on `main`, CI can copy `space/` and the package to the Hugging Face Space with
+  `scripts/deploy_space.py`, using an `HF_TOKEN` repository secret; the job skips itself when no
+  secret is set. On 2026-12-05 Hugging Face rejected every token from the new account, so the
+  first deploy was a manual upload of the folder that `python scripts/deploy_space.py` builds
+  (`space_build/`). Either way the Space holds only files built from this repo, so GitHub stays
+  the single source of truth.
 - *Where:* `pyproject.toml`, `.github/workflows/ci.yml`, `scripts/deploy_space.py`, `space/`.

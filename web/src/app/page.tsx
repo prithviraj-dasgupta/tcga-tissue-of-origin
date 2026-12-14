@@ -88,8 +88,8 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 py-16">
             <h2 className="text-3xl font-bold tracking-tight">Model card</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-              What the model was trained on, how well it did on tumours it had never seen, and
-              where it is known to struggle.
+              What the model was trained on, how well it did on tumours it had never seen, and where
+              it is known to struggle.
             </p>
             <div className="mt-10 grid gap-12 md:grid-cols-2">
               <dl className="divide-y divide-line border-y border-line">
@@ -98,9 +98,9 @@ export default function Home() {
                   1,970 held out for testing.
                 </Row>
                 <Row term="Model">
-                  Within-sample rank percentiles, standardised, then multinomial logistic
-                  regression (scikit-learn, C = 0.1) on the 2,000 most variable genes. Four
-                  sex-chromosome genes were removed so the model cannot lean on patient sex.
+                  Within-sample rank percentiles, standardised, then multinomial logistic regression
+                  (scikit-learn, C = 0.1) on the 2,000 most variable genes. Four sex-chromosome
+                  genes were removed so the model cannot lean on patient sex.
                 </Row>
                 <Row term="Held-out test set">96.3% accuracy, macro-F1 0.946.</Row>
                 <Row term="Confidence ≥ 0.70">
@@ -111,15 +111,18 @@ export default function Home() {
                   92.5% of 371 TCGA metastases correct, but almost all of them are melanoma.
                 </Row>
                 <Row term="Input">
-                  One column per sample, HGNC gene symbols in the first column, any per-sample
-                  scale that keeps the order of genes (counts, TPM, FPKM, log).
+                  One column per sample, HGNC gene symbols in the first column, any per-sample scale
+                  that keeps the order of genes (counts, TPM, FPKM, log).
                 </Row>
               </dl>
               <div className="space-y-8">
                 <div>
                   <h3 className="text-lg font-bold">Known weak spots</h3>
                   <ul className="mt-3 space-y-2 leading-relaxed text-muted">
-                    <li>Rectum and colon adenocarcinoma are often confused. TCGA itself often merges them.</li>
+                    <li>
+                      Rectum and colon adenocarcinoma are often confused. TCGA itself often merges
+                      them.
+                    </li>
                     <li>Uterine carcinosarcoma is confused with endometrial carcinoma.</li>
                     <li>Cholangiocarcinoma is confused with liver and pancreatic cancer.</li>
                     <li>Oesophageal carcinoma is confused with stomach adenocarcinoma.</li>
@@ -133,8 +136,8 @@ export default function Home() {
                   <h3 className="text-lg font-bold">Limits</h3>
                   <ul className="mt-3 space-y-2 leading-relaxed text-muted">
                     <li>
-                      Trained and tested only on TCGA. Not validated on other cohorts,
-                      sequencing protocols, biopsies or clinical samples.
+                      Trained and tested only on TCGA. Not validated on other cohorts, sequencing
+                      protocols, biopsies or clinical samples.
                     </li>
                     <li>
                       It can only answer with one of the 33 TCGA types, even for a tumour that is

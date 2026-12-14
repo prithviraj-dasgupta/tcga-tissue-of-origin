@@ -42,6 +42,7 @@ function download(name: string, text: string) {
 
 export default function Workbench() {
   const [model, setModel] = useState<Model | null>(null);
+  const [geneNames, setGeneNames] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<ExampleInfo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const examples = useRef<ExpressionTable | null>(null);
@@ -62,6 +63,10 @@ export default function Workbench() {
         setInfo((await i.json()) as ExampleInfo[]);
       })
       .catch(() => setLoadError("The model could not be loaded. Refresh the page to try again."));
+    fetch("/gene_names.json")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setGeneNames)
+      .catch(() => {});
   }, []);
 
   const getExamples = useCallback(async (m: Model) => {
@@ -83,14 +88,24 @@ export default function Workbench() {
   }, []);
 
   const runExamples = useCallback(
-    async (rows: ExampleInfo[], key: string) => {
+    async (rows: ExampleInfo[], key: string, shareKey?: string) => {
       if (!model) return;
       setBusy(true);
       setActive(key);
+      const url = new URL(window.location.href);
+      if (shareKey) url.searchParams.set("example", shareKey);
+      else url.searchParams.delete("example");
+      window.history.replaceState(null, "", url);
       try {
-        const table = subset(await getExamples(model), rows.map((r) => r.sample));
+        const table = subset(
+          await getExamples(model),
+          rows.map((r) => r.sample),
+        );
         show({
-          source: rows.length === 1 ? `TCGA tumour ${rows[0].sample}` : `${rows.length} TCGA example tumours`,
+          source:
+            rows.length === 1
+              ? `TCGA tumour ${rows[0].sample}`
+              : `${rows.length} TCGA example tumours`,
           predictions: predict(model, table),
           known: Object.fromEntries(rows.map((r) => [r.sample, r.true_type])),
         });
@@ -108,6 +123,9 @@ export default function Workbench() {
       if (!model) return;
       setBusy(true);
       setActive(null);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("example");
+      window.history.replaceState(null, "", url);
       try {
         const table = parseExpression(await file.text(), model.genes);
         show({ source: file.name, predictions: predict(model, table), known: {} });
@@ -124,6 +142,38 @@ export default function Workbench() {
     },
     [model, show],
   );
+
+  // Shareable links: ?example=brca, ?example=met2 or ?example=all run that example on arrival.
+  const handledLink = useRef(false);
+  useEffect(() => {
+    if (!model || info.length === 0 || handledLink.current) return;
+    handledLink.current = true;
+    const key = new URLSearchParams(window.location.search).get("example")?.toLowerCase();
+    if (!key) return;
+    // Run after this render, not inside the effect body.
+    void Promise.resolve().then(() => {
+      const metRows = info.filter((r) => r.sample_kind.startsWith("metastasis"));
+      const met = /^met([1-9])$/.exec(key);
+      if (key === "all") runExamples(info, "all", "all");
+      else if (met && metRows[Number(met[1]) - 1]) {
+        const r = metRows[Number(met[1]) - 1];
+        runExamples([r], r.sample, key);
+      } else {
+        const r = info.find(
+          (x) => !x.sample_kind.startsWith("metastasis") && x.true_type.toLowerCase() === key,
+        );
+        if (r) runExamples([r], r.sample, key);
+      }
+    });
+  }, [model, info, runExamples]);
+
+  const [copied, setCopied] = useState(false);
+  const copyLink = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }, []);
 
   const downloadTemplate = useCallback(async () => {
     if (!model) return;
@@ -152,7 +202,7 @@ export default function Workbench() {
                 title={`${model ? fullName(model, r.true_type) : r.true_type}: ${r.sample}`}
                 active={active === r.sample}
                 disabled={!ready || busy}
-                onClick={() => runExamples([r], r.sample)}
+                onClick={() => runExamples([r], r.sample, r.true_type.toLowerCase())}
               />
             ))}
           </div>
@@ -168,7 +218,7 @@ export default function Workbench() {
                     title={`Skin cutaneous melanoma metastasis: ${r.sample}`}
                     active={active === r.sample}
                     disabled={!ready || busy}
-                    onClick={() => runExamples([r], r.sample)}
+                    onClick={() => runExamples([r], r.sample, `met${i + 1}`)}
                   />
                 ))}
               </div>
@@ -177,7 +227,7 @@ export default function Workbench() {
           <button
             type="button"
             disabled={!ready || busy || info.length === 0}
-            onClick={() => runExamples(info, "all")}
+            onClick={() => runExamples(info, "all", "all")}
             className="mt-4 w-full rounded-lg border border-haem px-3 py-2 text-sm font-bold text-haem transition-colors hover:bg-haem-soft disabled:opacity-40"
           >
             Run all {info.length || 37} examples
@@ -235,7 +285,9 @@ export default function Workbench() {
               Download a template
             </button>
           </p>
-          <p className="mt-2 text-sm text-muted">Files are read in your browser and never uploaded.</p>
+          <p className="mt-2 text-sm text-muted">
+            Files are read in your browser and never uploaded.
+          </p>
         </div>
       </div>
 
@@ -254,17 +306,23 @@ export default function Workbench() {
                 run={run}
                 selected={selected}
                 onSelect={setSelected}
-                onDownload={() => download("tissue-of-origin-results.csv", resultsToCsv(model, run.predictions))}
+                onDownload={() =>
+                  download("tissue-of-origin-results.csv", resultsToCsv(model, run.predictions))
+                }
               />
             )}
             <Result
               model={model}
               prediction={run.predictions[selected]}
               known={run.known[run.predictions[selected].sample]}
+              geneNames={geneNames}
+              onCopyLink={active ? copyLink : undefined}
+              copied={copied}
               source={run.predictions.length === 1 ? run.source : undefined}
               onDownload={
                 run.predictions.length === 1
-                  ? () => download("tissue-of-origin-results.csv", resultsToCsv(model, run.predictions))
+                  ? () =>
+                      download("tissue-of-origin-results.csv", resultsToCsv(model, run.predictions))
                   : undefined
               }
             />
@@ -329,8 +387,8 @@ function Empty({ model }: { model: Model }) {
         ))}
       </div>
       <p className="mt-6 max-w-md text-muted">
-        Pick a tumour on the left or upload a file. The model will shade each of the 33 cancer
-        types by how likely it is and show the genes behind the call.
+        Pick a tumour on the left or upload a file. The model will shade each of the 33 cancer types
+        by how likely it is and show the genes behind the call.
       </p>
     </div>
   );
@@ -353,7 +411,11 @@ function SampleTable(props: {
         <h2 className="font-bold">
           {run.predictions.length} samples from {run.source}
         </h2>
-        <button type="button" onClick={onDownload} className="text-sm font-bold text-haem underline underline-offset-4">
+        <button
+          type="button"
+          onClick={onDownload}
+          className="text-sm font-bold text-haem underline underline-offset-4"
+        >
           Download results (CSV)
         </button>
       </div>
@@ -388,12 +450,16 @@ function SampleTable(props: {
                     </button>
                   </td>
                   {hasKnown && <td className="px-3 py-1.5 text-muted">{known}</td>}
-                  <td className={`px-3 py-1.5 font-bold ${known && known !== p.predicted ? "text-eosin" : ""}`}>
+                  <td
+                    className={`px-3 py-1.5 font-bold ${known && known !== p.predicted ? "text-eosin" : ""}`}
+                  >
                     {p.predicted}
                   </td>
                   <td className="px-3 py-1.5 text-right">
                     {p.lowConfidence && (
-                      <span className="mr-2 rounded bg-amber-soft px-1.5 py-0.5 text-xs font-bold text-amber">low</span>
+                      <span className="mr-2 rounded bg-amber-soft px-1.5 py-0.5 text-xs font-bold text-amber">
+                        low
+                      </span>
                     )}
                     {pct(p.confidence)}
                   </td>

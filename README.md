@@ -1,7 +1,7 @@
 # Predicting a tumour's tissue of origin from gene expression (TCGA, 33 cancer types)
 
 [![CI](https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin/actions/workflows/ci.yml/badge.svg)](https://github.com/prithviraj-dasgupta/tcga-tissue-of-origin/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/demo-Hugging%20Face%20Spaces-blue)](https://huggingface.co/spaces/mimo1225/tissue-of-origin)
+[![Live app](https://img.shields.io/badge/live%20app-tissue--of--origin.vercel.app-3f3d99)](https://tissue-of-origin.vercel.app)
 
 **Question:** Can a machine-learning model tell which tissue a tumour came from using only its RNA-seq profile? Which genes does it rely on, and how small can the gene panel get before accuracy drops?
 
@@ -10,13 +10,15 @@ About 2–5% of cancers are diagnosed as metastases whose primary site cannot be
 The repo has two parts:
 
 - **The analysis** (`analysis/`): the scripts behind the findings below.
-- **A tool** (`src/tissueorigin/`): the final model as an installable Python package with a command-line tool, tests and CI, plus a **[live web demo](https://huggingface.co/spaces/mimo1225/tissue-of-origin)**.
+- **A tool** (`src/tissueorigin/`): the final model as an installable Python package with a command-line tool, tests and CI, plus a **[live web app](https://tissue-of-origin.vercel.app)** (`web/`).
 
 > **Research demo, not a diagnostic.** The model has been trained and tested only on TCGA tumours. It has not been validated on other cohorts, sequencing protocols or clinical samples, and must not be used to make decisions about patients.
 
-## Live demo
+## Live app
 
-**[Open the demo on Hugging Face Spaces](https://huggingface.co/spaces/mimo1225/tissue-of-origin)**
+**[Open the app: tissue-of-origin.vercel.app](https://tissue-of-origin.vercel.app)**
+
+The app runs the model inside your browser, so uploaded files never leave your computer. Its prediction code is a TypeScript copy of the Python package, and its tests check that it gives the same probabilities as the package (to 1e-9) on every example tumour. See [`web/README.md`](web/README.md). The earlier [Gradio demo on Hugging Face Spaces](https://huggingface.co/spaces/mimo1225/tissue-of-origin) still works as a backup.
 
 Pick an example tumour or upload your own expression file (CSV or TSV, gene symbols in the first column, one column per sample). For each sample the app shows:
 

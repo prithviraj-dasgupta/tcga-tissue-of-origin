@@ -167,14 +167,15 @@ export default function Result(props: {
         <h3 className="font-bold">Genes that pushed towards {p.predicted}</h3>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
           The model looks at 2,000 genes. These are the ones that pushed hardest towards{" "}
-          {p.predicted}, either by being unusually high or unusually low in this sample. Each bar is
-          the gene&apos;s exact share of the {p.predicted} score.
+          {p.predicted}, either by being unusually high (↑) or unusually low (↓) in this sample,
+          compared with a typical TCGA tumour. Each bar is the gene&apos;s exact share of the{" "}
+          {p.predicted} score.
         </p>
         <table className="mt-4 w-full text-sm">
           <thead className="text-left text-muted">
             <tr className="border-b border-line">
               <th className="py-2 pr-3 font-normal">Gene</th>
-              <th className="hidden py-2 pr-3 font-normal sm:table-cell">In this sample</th>
+              <th className="hidden py-2 pr-3 font-normal sm:table-cell">Level here</th>
               <th className="w-1/2 py-2 font-normal">Contribution</th>
             </tr>
           </thead>
@@ -190,6 +191,11 @@ export default function Result(props: {
                   >
                     {g.gene}
                   </a>
+                  <span
+                    className={`ml-1 font-bold sm:hidden ${g.zScore > 0 ? "text-haem" : "text-eosin"}`}
+                  >
+                    {g.zScore > 0 ? "↑" : "↓"}
+                  </span>
                   {(() => {
                     const marker = g.zScore > 0 ? markerFor(g.gene, p.predicted) : undefined;
                     return (
@@ -206,9 +212,17 @@ export default function Result(props: {
                     );
                   })()}
                 </td>
-                <td className="hidden py-2 pr-3 align-top text-muted sm:table-cell">
-                  {g.zScore > 0 ? "Higher" : "Lower"} than typical (
-                  {ordinal(Math.min(99, Math.max(1, Math.round(g.rankPct * 100))))} percentile)
+                <td className="hidden py-2 pr-3 align-top whitespace-nowrap text-muted sm:table-cell">
+                  <span
+                    aria-hidden
+                    className={`mr-1 font-bold ${g.zScore > 0 ? "text-haem" : "text-eosin"}`}
+                  >
+                    {g.zScore > 0 ? "↑" : "↓"}
+                  </span>
+                  <span className="sr-only">
+                    {g.zScore > 0 ? "Higher" : "Lower"} than typical,{" "}
+                  </span>
+                  {ordinal(Math.min(99, Math.max(1, Math.round(g.rankPct * 100))))} percentile
                 </td>
                 <td className="py-2 align-top">
                   <div className="flex items-center gap-2 pt-1">

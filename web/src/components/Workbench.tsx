@@ -187,8 +187,8 @@ export default function Workbench() {
   const ready = model !== null;
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[22rem_1fr]">
-      <div className="space-y-8 border-b border-line p-6 lg:border-r lg:border-b-0">
+    <div className="grid overflow-clip rounded-2xl border border-line bg-surface lg:grid-cols-[22rem_1fr]">
+      <div className="space-y-8 border-b border-line p-6 lg:sticky lg:top-0 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:border-b-0">
         <div>
           <h2 className="font-bold">Try a TCGA tumour</h2>
           <p className="mt-1 text-sm text-muted">
@@ -291,7 +291,7 @@ export default function Workbench() {
         </div>
       </div>
 
-      <div ref={resultRef} className="min-w-0 scroll-mt-4 p-6 lg:p-8" aria-live="polite">
+      <div ref={resultRef} className="min-w-0 scroll-mt-4 border-line p-6 lg:border-l lg:p-8" aria-live="polite">
         {loadError ? (
           <Message title="The model didn't load">{loadError}</Message>
         ) : error ? (

@@ -59,31 +59,24 @@ export default function Image() {
       <div
         style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}
       >
-        <div style={{ display: "flex", position: "relative", width: 44, height: 44 }}>
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              background: "#3f3d99",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: 14,
-              top: 14,
-              width: 30,
-              height: 30,
-              borderRadius: 15,
-              background: "#c8336c",
-              opacity: 0.85,
-            }}
-          />
-        </div>
+        <svg width="48" height="48" viewBox="0 0 1024 1024">
+          <rect width="1024" height="1024" rx="230" fill="#3f3d99" />
+          <circle cx="324.4" cy="683.9" r="41.7" fill="#ffffff" fillOpacity="0.96" />
+          <circle cx="535.3" cy="246.5" r="43.4" fill="#ffffff" fillOpacity="0.92" />
+          <circle cx="679.7" cy="730.8" r="45.1" fill="#ffffff" fillOpacity="0.88" />
+          <circle cx="232.9" cy="462.6" r="46.8" fill="#ffffff" fillOpacity="0.84" />
+          <circle cx="756.9" cy="356.2" r="48.5" fill="#ffffff" fillOpacity="0.80" />
+          <circle cx="435.0" cy="798.3" r="50.2" fill="#ffffff" fillOpacity="0.75" />
+          <circle cx="372.7" cy="243.8" r="51.8" fill="#ffffff" fillOpacity="0.71" />
+          <circle cx="800.8" cy="617.5" r="53.5" fill="#ffffff" fillOpacity="0.66" />
+          <circle cx="223.2" cy="631.2" r="55.2" fill="#ffffff" fillOpacity="0.61" />
+          <circle cx="646.4" cy="224.7" r="56.9" fill="#ffffff" fillOpacity="0.55" />
+          <circle cx="608.3" cy="818.9" r="58.6" fill="#ffffff" fillOpacity="0.49" />
+          <circle cx="230.0" cy="348.6" r="60.3" fill="#ffffff" fillOpacity="0.42" />
+          <circle cx="834.3" cy="441.1" r="62.0" fill="#ffffff" fillOpacity="0.30" />
+          <circle cx="512" cy="512" r="159.5" fill="none" stroke="#c8336c" stroke-opacity="0.4" stroke-width="17.6" />
+          <circle cx="512" cy="512" r="110" fill="#c8336c" />
+        </svg>
         Tissue of Origin
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>

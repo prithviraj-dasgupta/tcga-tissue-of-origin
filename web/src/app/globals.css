@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Palette taken from H&E staining: haematoxylin indigo and eosin pink on a cool slide-white. */
+:root {
+  --paper: #f5f4f9;
+  --surface: #ffffff;
+  --ink: #1d1b33;
+  --muted: #5f5c78;
+  --line: #dedbea;
+  --haem: #3f3d99;
+  --haem-soft: #e8e7f7;
+  --eosin: #c8336c;
+  --eosin-soft: #fbe8ef;
+  --amber: #7a4f00;
+  --amber-soft: #fff3d6;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-haem: var(--haem);
+  --color-haem-soft: var(--haem-soft);
+  --color-eosin: var(--eosin);
+  --color-eosin-soft: var(--eosin-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --font-sans: var(--font-schibsted);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--eosin);
+  outline-offset: 2px;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.bar-fill {
+  transform-origin: left;
+  animation: fill 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bar-fill {
+    animation: none;
+  }
+}

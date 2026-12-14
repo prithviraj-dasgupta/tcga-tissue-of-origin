@@ -1,0 +1,187 @@
+[
+ {
+  "sample": "TCGA-OR-A5J3-01",
+  "true_type": "ACC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-XF-AAMR-01",
+  "true_type": "BLCA",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-E2-A109-01",
+  "true_type": "BRCA",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-HM-A3JK-01",
+  "true_type": "CESC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-W5-AA2U-01",
+  "true_type": "CHOL",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-A6-2671-01",
+  "true_type": "COAD",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-FF-A7CX-01",
+  "true_type": "DLBC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-IG-A3YC-01",
+  "true_type": "ESCA",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-02-2486-01",
+  "true_type": "GBM",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-CV-6960-01",
+  "true_type": "HNSC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-KL-8334-01",
+  "true_type": "KICH",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-CZ-5455-01",
+  "true_type": "KIRC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-A4-A5XZ-01",
+  "true_type": "KIRP",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-AB-2955-03",
+  "true_type": "LAML",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-DH-A7UU-01",
+  "true_type": "LGG",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-DD-A4NV-01",
+  "true_type": "LIHC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-97-8174-01",
+  "true_type": "LUAD",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-43-A56U-01",
+  "true_type": "LUSC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-SC-AA5Z-01",
+  "true_type": "MESO",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-09-2056-01",
+  "true_type": "OV",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-2L-AAQA-01",
+  "true_type": "PAAD",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-QR-A706-01",
+  "true_type": "PCPG",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-EJ-A65F-01",
+  "true_type": "PRAD",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-DC-5869-01",
+  "true_type": "READ",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-DX-A8BM-01",
+  "true_type": "SARC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-EB-A431-01",
+  "true_type": "SKCM",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-BR-8373-01",
+  "true_type": "STAD",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-ZM-AA0E-01",
+  "true_type": "TGCT",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-DJ-A1QM-01",
+  "true_type": "THCA",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-XU-A92W-01",
+  "true_type": "THYM",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-D1-A175-01",
+  "true_type": "UCEC",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-N5-A4RT-01",
+  "true_type": "UCS",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-V4-A9ED-01",
+  "true_type": "UVM",
+  "sample_kind": "primary tumour (held-out test set)"
+ },
+ {
+  "sample": "TCGA-3N-A9WB-06",
+  "true_type": "SKCM",
+  "sample_kind": "metastasis"
+ },
+ {
+  "sample": "TCGA-EE-A2M5-06",
+  "true_type": "SKCM",
+  "sample_kind": "metastasis"
+ },
+ {
+  "sample": "TCGA-EE-A2GK-06",
+  "true_type": "SKCM",
+  "sample_kind": "metastasis"
+ },
+ {
+  "sample": "TCGA-W3-A828-06",
+  "true_type": "SKCM",
+  "sample_kind": "metastasis"
+ }
+]

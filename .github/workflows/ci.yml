@@ -41,6 +41,34 @@ jobs:
       - name: Tests (synthetic data + the shipped model; no TCGA download)
         run: uv run pytest
 
+  web:
+    # The website in web/: lint, the TypeScript tests (which check it matches the Python model) and a build.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests (TypeScript model must match the Python package)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
   deploy:
     # Runs only after tests pass on a push to main, and only once the HF_TOKEN secret exists.
     needs: test

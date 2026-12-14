@@ -53,7 +53,7 @@ package and a live web demo, with the reason for each. The original analysis (sc
 - The metastasis test showed that confidence separates right from wrong calls (median 0.99 vs
   0.66). The cut-off is the lowest value (on a 0.05 grid) where 5-fold out-of-fold predictions
   on the **training** set are at least 97% correct. That gave 0.70.
-- On the test set: 96.6% of tumours score at or above 0.70 and those calls are 98.0% correct;
+- On the test set: 96.7% of tumours score at or above 0.70 and those calls are 98.0% correct;
   calls below 0.70 are 50% correct. On metastases: 95.4% vs 45.5%.
 - Below the cut-off the app shows a warning and tells the user to treat the top few types as
   candidates.

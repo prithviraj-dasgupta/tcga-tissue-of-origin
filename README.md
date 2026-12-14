@@ -24,7 +24,7 @@ Pick an example tumour or upload your own expression file (CSV or TSV, gene symb
 
 - the predicted cancer type and its confidence, plus the next four most likely types
 - the genes that pushed the score towards that type, with each gene's exact contribution (for a linear model these are the exact SHAP values of the score, so no approximation is needed)
-- a **low-confidence warning** when the top probability is below 0.70. I chose this cut-off on training data only. On the held-out test set, 96.6% of tumours scored above it and those calls were 98.0% correct, while calls below it were right only 50% of the time.
+- a **low-confidence warning** when the top probability is below 0.70. I chose this cut-off on training data only. On the held-out test set, 96.7% of tumours scored above it and those calls were 98.0% correct, while calls below it were right only 50% of the time.
 
 The examples are tumours the model never saw in training: one held-out primary tumour per cancer type, plus four melanoma metastases (one easy call and three where the model is unsure and says so).
 
@@ -57,7 +57,7 @@ for pred in model.predict(expr):
 
 1. **Expression identifies the tissue of origin very accurately.** A regularised logistic regression on 2,000 genes classifies **96.3%** of held-out tumours correctly across 33 cancer types (macro-F1 0.949; 5-fold cross-validated balanced accuracy on the training set 0.933 ± 0.006). A LightGBM gradient-boosted tree model is not better (95.5%, macro-F1 0.928).
 2. **The model rediscovers the markers pathologists use.** Without being given any biology, SHAP shows the model relies on textbook lineage markers: *TG* and *TSHR* (thyroid), *ALB* (liver), *NAPSA* and *SFTPB* (lung adenocarcinoma), *NKX3-1* (prostate), *GATA3* and the uroplakins *UPK1A/UPK2* (bladder), *SOX10* (melanoma), *CDX2* (rectum), *WT1* (ovary), *GFAP* (glioblastoma), *CD19/CD79A* (lymphoma), *MPO* (AML), *POU5F1*/OCT4 (germ cell) and *STAR/CYP17A1* (adrenal cortex).
-3. **SHAP also exposed a shortcut.** Among the top genes for cervical and ovarian cancer were *NLGN4Y* (Y chromosome) and *TSIX* (X-inactivation). This means the model was partly using "the patient is female" rather than tumour biology. I removed the four genes that separate male from female patients almost perfectly (*NLGN4Y, PRKY, TSIX, XIST*) and retrained the model. Accuracy was unchanged (96.3%, macro-F1 0.947), so the model does not *need* the shortcut. It is still a good reminder to check what a model is using.
+3. **SHAP also exposed a shortcut.** Among the top genes for cervical and ovarian cancer were *NLGN4Y* (Y chromosome) and *TSIX* (X-inactivation). This means the model was partly using "the patient is female" rather than tumour biology. I removed the four genes that separate male from female patients almost perfectly (*NLGN4Y, PRKY, TSIX, XIST*) and retrained the model. Accuracy was unchanged (96.3%, macro-F1 0.947), so the model does not *need* the shortcut. Still, it showed me why it is worth checking what a model is actually using.
 4. **A few dozen genes get most of the way.** With only the top gene per cancer type (33 genes), accuracy is 88.2%. With 3 per type (93 genes) it is 94.0%, and with 5 per type (151 genes) it is 94.9%. Going up to 2,000 genes adds only about 1.5 percentage points.
 5. **The errors are biologically sensible.** The main confusions are rectum vs colon (READ F1 0.66), uterine carcinosarcoma vs endometrial carcinoma (UCS 0.78), cholangiocarcinoma vs liver and pancreas (CHOL 0.77), and oesophageal vs stomach (ESCA 0.90). These are neighbouring or closely related tissues, and TCGA itself often merges colon and rectum.
 6. **It mostly still works on metastases.** I trained the model on primary tumours only and then tested it on 371 TCGA metastases it had never seen (367 melanoma, mostly lymph node, skin and soft-tissue metastases, plus 4 others). It assigned **91.4%** to the correct origin (melanoma: 336/367, 91.6%). Many of the errors make sense. Nineteen were called sarcoma, which may reflect the soft tissue around a metastasis or melanomas that look mesenchymal. Four were called uveal melanoma, which is the same melanocyte lineage. Two were called lymphoma, possibly because the sample included surrounding lymph-node tissue. The model's confidence was also informative: the median predicted probability was 0.99 for correct calls and 0.66 for wrong ones, so low confidence flags the cases to double-check.
@@ -206,7 +206,7 @@ results/         analysis figures and tables
 src/tissueorigin/  the package: model.py (prediction + explanations), io.py (reading files),
                  app.py (Gradio web app), cli.py, data/ (model, model card, example profiles)
 scripts/         build_model.py (rebuilds the shipped model), deploy_space.py
-space/           Hugging Face Space settings; CI deploys it automatically from main
+space/           Hugging Face Space settings (the Space is updated by hand, see docs/decisions.md D9)
 tests/           pytest suite (synthetic data + the shipped model; no download needed)
 docs/decisions.md  design decisions for the tool, with reasons
 ```

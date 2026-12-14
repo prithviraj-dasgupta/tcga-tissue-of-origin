@@ -187,12 +187,12 @@ export default function Workbench() {
   const ready = model !== null;
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_0_var(--line),0_24px_48px_-32px_rgba(63,61,153,0.35)] lg:grid-cols-[22rem_1fr]">
+    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[22rem_1fr]">
       <div className="space-y-8 border-b border-line p-6 lg:border-r lg:border-b-0">
         <div>
           <h2 className="font-bold">Try a TCGA tumour</h2>
           <p className="mt-1 text-sm text-muted">
-            One held-out tumour per cancer type. The model never saw them in training.
+            One tumour per cancer type, all kept out of training.
           </p>
           <div className="mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-4">
             {primaries.map((r) => (
@@ -286,16 +286,16 @@ export default function Workbench() {
             </button>
           </p>
           <p className="mt-2 text-sm text-muted">
-            Files are read in your browser and never uploaded.
+            Your file is read in this browser tab. Nothing is uploaded.
           </p>
         </div>
       </div>
 
       <div ref={resultRef} className="min-w-0 scroll-mt-4 p-6 lg:p-8" aria-live="polite">
         {loadError ? (
-          <Message tone="error">{loadError}</Message>
+          <Message title="The model didn't load">{loadError}</Message>
         ) : error ? (
-          <Message tone="error">{error}</Message>
+          <Message title="That file couldn't be used">{error}</Message>
         ) : !model ? (
           <p className="text-muted">Loading the model…</p>
         ) : run ? (
@@ -361,13 +361,13 @@ function ExampleButton(props: {
   );
 }
 
-function Message({ tone, children }: { tone: "error"; children: React.ReactNode }) {
+function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div
-      role={tone === "error" ? "alert" : undefined}
+      role="alert"
       className="rounded-xl border border-eosin/30 bg-eosin-soft p-5 leading-relaxed text-ink"
     >
-      <p className="font-bold">That file could not be used</p>
+      <p className="font-bold">{title}</p>
       <p className="mt-1 text-sm">{children}</p>
     </div>
   );
@@ -387,8 +387,8 @@ function Empty({ model }: { model: Model }) {
         ))}
       </div>
       <p className="mt-6 max-w-md text-muted">
-        Pick a tumour on the left or upload a file. The model will shade each of the 33 cancer types
-        by how likely it is and show the genes behind the call.
+        Pick a tumour or upload a file. Each of the 33 cancer types gets shaded by how likely it is,
+        and you&apos;ll see the genes behind the call.
       </p>
     </div>
   );

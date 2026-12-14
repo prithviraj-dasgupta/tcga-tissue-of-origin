@@ -26,28 +26,28 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="bg-haem text-white">
-        <p className="mx-auto max-w-6xl px-5 py-2 text-sm">
-          Research use only. Not a diagnostic and not for decisions about patients.
-        </p>
-      </div>
-
       <main className="flex-1">
         <section className="mx-auto max-w-6xl px-5 pt-14 pb-10">
           <h1 className="max-w-3xl text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-[-0.03em]">
             Where did this tumour start?
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-            Give it a tumour&apos;s RNA-seq profile and a classifier trained on 9,849 TCGA tumours
-            estimates which of 33 cancer types it most resembles, then shows the genes that drove
-            the call. Everything runs in your browser, so your data never leaves this page.
+          <div className="mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-muted">
+            <p>
+              A tumour keeps a lot of the gene activity of the tissue it grew from. I trained a
+              model on 9,849 tumours from The Cancer Genome Atlas (TCGA) to pick up that signal
+              and guess which of 33 cancer types a new sample looks most like. It also shows you
+              the genes it used, so you can check them against the markers pathologists already
+              stain for.
+            </p>
+            <p>
+              On 1,970 tumours it never saw during training, it got 96% right. Most of its mistakes
+              are between close neighbours, like colon and rectum.
+            </p>
+          </div>
+          <p className="mt-6 max-w-2xl border-l-4 border-amber pl-4 text-sm leading-relaxed">
+            <strong>This is a research project, not a diagnostic test.</strong> It has only been
+            tested on TCGA data. Please don&apos;t use it to make decisions about a patient.
           </p>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm">
-            <Fact term="Cancer types" value="33" />
-            <Fact term="Genes read" value="2,000" />
-            <Fact term="Held-out test accuracy" value="96.3%" />
-            <Fact term="Low-confidence cut-off" value="0.70" />
-          </dl>
         </section>
 
         <section className="mx-auto max-w-6xl px-5 pb-20" aria-label="Classifier">
@@ -57,29 +57,34 @@ export default function Home() {
         <section id="method" className="border-t border-line bg-surface">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1fr_2fr]">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">How a call is made</h2>
+              <h2 className="text-3xl font-bold tracking-tight">How it decides</h2>
               <p className="mt-3 leading-relaxed text-muted">
-                A multinomial logistic regression, chosen because every call can be explained
-                exactly. No approximations, no black box.
+                It&apos;s a logistic regression, which is about as simple as classifiers get. I
+                also tried a gradient-boosted tree model (LightGBM). It wasn&apos;t more accurate
+                (95.5% against 96.3%), and with the simpler model you can read each gene&apos;s
+                share of a call straight off the weights.
               </p>
             </div>
-            <ol className="grid gap-6 sm:grid-cols-2">
-              <Step n={1} title="Rank the genes within the sample">
-                Each of the 2,000 model genes is replaced by its rank percentile inside that one
-                sample. Counts, TPM, FPKM and log values therefore give the same answer.
-              </Step>
-              <Step n={2} title="Compare with a typical TCGA tumour">
-                Each rank is turned into a z-score using the training-set mean and spread. Missing
-                genes are set to the average, so they add nothing.
-              </Step>
-              <Step n={3} title="Score every cancer type">
-                Each type has one weight per gene. A type&apos;s score is the sum of z-score ×
-                weight, so each gene&apos;s share of the score is known exactly.
-              </Step>
-              <Step n={4} title="Turn scores into probabilities">
-                A softmax converts the 33 scores into probabilities that add up to 1. Calls below
-                0.70 are flagged as low confidence.
-              </Step>
+            <ol className="list-decimal space-y-4 pl-5 leading-relaxed marker:font-bold marker:text-haem">
+              <li>
+                Within each sample, the 2,000 genes the model uses are ranked from lowest to
+                highest. That&apos;s why raw counts, TPM and log values all give the same answer.
+              </li>
+              <li>
+                Each gene&apos;s rank is compared with a typical TCGA tumour and turned into a
+                z-score. Genes missing from your file are set to the average, so they count neither
+                for nor against any cancer type.
+              </li>
+              <li>
+                Every cancer type has a weight for every gene. A type&apos;s score is the sum of
+                z-score × weight, which is why the gene bars in the results are exact rather than
+                estimated.
+              </li>
+              <li>
+                A softmax turns the 33 scores into probabilities that add up to 1. Calls under 0.70
+                are flagged as low confidence. Below that line the model was right only half the
+                time on the test set.
+              </li>
             </ol>
           </div>
         </section>
@@ -88,8 +93,8 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 py-16">
             <h2 className="text-3xl font-bold tracking-tight">Model card</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-              What the model was trained on, how well it did on tumours it had never seen, and where
-              it is known to struggle.
+              What it was trained on, how it did on tumours it hadn&apos;t seen, and where it gets
+              things wrong.
             </p>
             <div className="mt-10 grid gap-12 md:grid-cols-2">
               <dl className="divide-y divide-line border-y border-line">
@@ -104,11 +109,12 @@ export default function Home() {
                 </Row>
                 <Row term="Held-out test set">96.3% accuracy, macro-F1 0.946.</Row>
                 <Row term="Confidence ≥ 0.70">
-                  96.7% of test tumours, of which 97.9% were correct.
+                  97% of test tumours. 98% of these calls were right.
                 </Row>
-                <Row term="Confidence < 0.70">Right only 50% of the time.</Row>
+                <Row term="Confidence < 0.70">The other 3%. Right only half the time.</Row>
                 <Row term="Metastases">
-                  92.5% of 371 TCGA metastases correct, but almost all of them are melanoma.
+                  92.5% of 371 TCGA metastases right. That sounds better than it is: almost all of
+                  them are melanoma, which is one of the easier cancers to recognise.
                 </Row>
                 <Row term="Input">
                   One column per sample, HGNC gene symbols in the first column, any per-sample scale
@@ -117,11 +123,11 @@ export default function Home() {
               </dl>
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-lg font-bold">Known weak spots</h3>
+                  <h3 className="text-lg font-bold">Where it gets confused</h3>
                   <ul className="mt-3 space-y-2 leading-relaxed text-muted">
                     <li>
-                      Rectum and colon adenocarcinoma are often confused. TCGA itself often merges
-                      them.
+                      Colon and rectal cancer get mixed up a lot. They are so alike that many TCGA
+                      studies merge them.
                     </li>
                     <li>Uterine carcinosarcoma is confused with endometrial carcinoma.</li>
                     <li>Cholangiocarcinoma is confused with liver and pancreatic cancer.</li>
@@ -133,7 +139,7 @@ export default function Home() {
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold">Limits</h3>
+                  <h3 className="text-lg font-bold">What it can&apos;t do</h3>
                   <ul className="mt-3 space-y-2 leading-relaxed text-muted">
                     <li>
                       Trained and tested only on TCGA. Not validated on other cohorts, sequencing
@@ -156,43 +162,18 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>
-            Built by Prithviraj Dasgupta. Model trained in Python; prediction re-implemented in
-            TypeScript and tested against the Python package.
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-muted sm:flex-row sm:justify-between sm:gap-8">
+          <p className="max-w-2xl">
+            Made by Prithviraj Dasgupta (MSc Cancer Biology &amp; Therapeutics, Cardiff). I trained
+            the model in Python and moved the prediction step into the browser with the help of AI
+            coding tools. Tests check that both versions give the same probabilities.
           </p>
-          <a className="underline underline-offset-4 hover:text-ink" href={REPO}>
-            Code, data and analysis on GitHub
+          <a className="shrink-0 underline underline-offset-4 hover:text-ink" href={REPO}>
+            Code and analysis on GitHub
           </a>
         </div>
       </footer>
     </>
-  );
-}
-
-function Fact({ term, value }: { term: string; value: string }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="text-muted">{term}</dt>
-      <dd className="text-xl font-bold">{value}</dd>
-    </div>
-  );
-}
-
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <li className="flex gap-4">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-haem-soft text-sm font-bold text-haem"
-      >
-        {n}
-      </span>
-      <div>
-        <h3 className="font-bold">{title}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{children}</p>
-      </div>
-    </li>
   );
 }
 

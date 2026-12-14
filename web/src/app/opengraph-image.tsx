@@ -91,7 +91,7 @@ export default function Image() {
           Where did this tumour start?
         </div>
         <div style={{ fontSize: 32, color: "#5f5c78", marginTop: 20 }}>
-          RNA-seq in, one of 33 TCGA cancer types out, with the genes behind the call.
+          Which of 33 cancer types does a tumour look like, and which genes say so?
         </div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
